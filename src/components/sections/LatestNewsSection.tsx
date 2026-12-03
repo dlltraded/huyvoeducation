@@ -3,10 +3,12 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, Calendar, Image as ImageIcon } from 'lucide-react';
 import { format } from 'date-fns';
 import { supabase } from '../../lib/supabase';
+import { newsTitle, type Lang } from '../../lib/newsLang';
 
 /** Latest three published posts on the home page. Renders nothing until a post exists. */
 export const LatestNewsSection = ({ t }: { t: any }) => {
   const [posts, setPosts] = useState<any[]>([]);
+  const lang: Lang = t('vi', 'en');
 
   useEffect(() => {
     supabase
@@ -37,14 +39,14 @@ export const LatestNewsSection = ({ t }: { t: any }) => {
             <Link key={post.id} to={`/tin-tuc/${post.id}`} className="group rounded-2xl border border-gray-100 overflow-hidden bg-white hover:shadow-xl hover:shadow-brand-blue/5 transition-all">
               <div className="aspect-[16/10] bg-gray-100 overflow-hidden">
                 {post.cover_image ? (
-                  <img src={post.cover_image} alt={post.title} loading="lazy" className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500" />
+                  <img src={post.cover_image} alt={newsTitle(post.title, lang)} loading="lazy" className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500" />
                 ) : (
                   <div className="w-full h-full flex items-center justify-center text-gray-300"><ImageIcon size={40} /></div>
                 )}
               </div>
               <div className="p-6">
                 <p className="flex items-center gap-2 text-sm text-gray-500 mb-2"><Calendar size={15} /> {format(new Date(post.created_at), 'dd/MM/yyyy')}</p>
-                <h3 className="font-heading font-bold text-lg text-gray-900 line-clamp-2 group-hover:text-brand-blue transition-colors">{post.title}</h3>
+                <h3 className="font-heading font-bold text-lg text-gray-900 line-clamp-2 group-hover:text-brand-blue transition-colors">{newsTitle(post.title, lang)}</h3>
               </div>
             </Link>
           ))}

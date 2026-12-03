@@ -1,12 +1,15 @@
 import React, { useEffect, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
-import { useParams, Link } from 'react-router-dom';
+import { useParams, Link, useOutletContext } from 'react-router-dom';
+import { newsTitle, type Lang } from '../lib/newsLang';
 import { supabase } from '../lib/supabase';
 import { Calendar, ArrowLeft, Loader2 } from 'lucide-react';
 import { format } from 'date-fns';
 
 export const NewsDetail = () => {
   const { id } = useParams<{ id: string }>();
+  const { t } = useOutletContext<any>() || { t: (vi: string) => vi };
+  const lang: Lang = t('vi', 'en');
   const [post, setPost] = useState<any>(null);
   const [loading, setLoading] = useState(true);
 
@@ -48,34 +51,35 @@ export const NewsDetail = () => {
   return (
     <>
       <Helmet>
-        <title>{post.title} | Huy Võ Education</title>
-        <meta property="og:title" content={post.title} />
+        <title>{newsTitle(post.title, lang)} | Huy Võ Education</title>
+        <meta property="og:title" content={newsTitle(post.title, lang)} />
         {post.cover_image && <meta property="og:image" content={post.cover_image} />}
       </Helmet>
 
       <section className="pt-32 pb-20 bg-white">
         <div className="max-w-4xl mx-auto px-6">
           <Link to="/tin-tuc" className="inline-flex items-center gap-2 text-brand-blue font-semibold hover:underline mb-8">
-            <ArrowLeft size={18} /> Tin tức & Cập nhật
+            <ArrowLeft size={18} /> {t('Tin tức & Cập nhật', 'News & updates')}
           </Link>
 
           <h1 className="text-4xl md:text-5xl font-heading font-bold text-gray-900 mb-6 leading-tight">
-            {post.title}
+            {newsTitle(post.title, lang)}
           </h1>
 
           <div className="flex items-center gap-2 text-gray-500 font-medium mb-10">
             <Calendar size={18} />
-            Đăng ngày: {format(new Date(post.created_at), 'dd/MM/yyyy HH:mm')}
+            {t('Đăng ngày', 'Posted')}: {format(new Date(post.created_at), 'dd/MM/yyyy HH:mm')}
           </div>
 
           {post.cover_image && (
             <div className="w-full aspect-[21/9] rounded-3xl overflow-hidden mb-12 shadow-md">
-              <img src={post.cover_image} alt={post.title} className="w-full h-full object-cover" />
+              <img src={post.cover_image} alt={newsTitle(post.title, lang)} className="w-full h-full object-cover" />
             </div>
           )}
 
           <div 
-            className="prose prose-lg prose-blue max-w-none prose-headings:font-heading prose-img:rounded-2xl"
+            className="news-content prose prose-lg prose-blue max-w-none prose-headings:font-heading prose-img:rounded-2xl"
+            data-lang-show={lang}
             dangerouslySetInnerHTML={{ __html: post.content }}
           />
         </div>

@@ -58,3 +58,9 @@ h3.font-heading, h4.font-heading {
 .text-gradient {
   @apply bg-clip-text text-transparent bg-gradient-to-r from-brand-blue to-brand-green;
 }
+
+/* Bilingual news: show only the block matching the site language */
+.news-content[data-lang-show="vi"] [lang="en"],
+.news-content[data-lang-show="en"] [lang="vi"] {
+  display: none;
+}

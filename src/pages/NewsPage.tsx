@@ -4,9 +4,11 @@ import { Link, useOutletContext } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import { Calendar, ArrowRight, Loader2, Image as ImageIcon, Newspaper } from 'lucide-react';
 import { format } from 'date-fns';
+import { newsTitle, type Lang } from '../lib/newsLang';
 
 export const NewsPage = () => {
   const { t } = useOutletContext<any>() || { t: (vi: string) => vi };
+  const lang: Lang = t('vi', 'en');
   const [posts, setPosts] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -71,7 +73,7 @@ export const NewsPage = () => {
                     {post.cover_image ? (
                       <img 
                         src={post.cover_image}
-                        alt={post.title}
+                        alt={newsTitle(post.title, lang)}
                         loading="lazy"
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                       />
@@ -87,7 +89,7 @@ export const NewsPage = () => {
                       {format(new Date(post.created_at), 'dd/MM/yyyy')}
                     </div>
                     <h3 className="text-xl font-heading font-bold text-gray-900 mb-4 line-clamp-2 group-hover:text-brand-blue transition-colors">
-                      {post.title}
+                      {newsTitle(post.title, lang)}
                     </h3>
                     <div className="mt-auto flex items-center gap-2 text-brand-blue font-medium">
                       {t('Xem chi tiết', 'Read more')} <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />
