@@ -39,7 +39,7 @@ export const Header = ({ lang, setLang, isScrolled, mobileMenuOpen, setMobileMen
           >
             <div className="flex items-center gap-3 shrink-0">
               <Link to="/" aria-label="Huy Võ Education — Trang chủ" className="flex items-center">
-                <BrandLockup compactOnLg />
+                <BrandLockup />
               </Link>
             </div>
 
