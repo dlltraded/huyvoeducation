@@ -71,6 +71,10 @@
       "destination": "/about.html"
     },
     {
+      "source": "/tin-tuc/:id",
+      "destination": "/api/news-share?id=:id"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }
