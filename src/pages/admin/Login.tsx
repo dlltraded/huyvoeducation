@@ -1,10 +1,14 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { supabase } from '../../lib/supabase';
+import { supabase, getRememberLogin, setRememberLogin } from '../../lib/supabase';
 import { Mail, Lock, Loader2, AlertCircle } from 'lucide-react';
 
 export const Login = () => {
-  const [email, setEmail] = useState('');
+  const SAVED_EMAIL_KEY = 'hve-login-email';
+  const [remember, setRemember] = useState<boolean>(() => getRememberLogin());
+  const [email, setEmail] = useState(() => {
+    try { return getRememberLogin() ? localStorage.getItem(SAVED_EMAIL_KEY) || '' : ''; } catch { return ''; }
+  });
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -14,7 +18,13 @@ export const Login = () => {
     e.preventDefault();
     setLoading(true);
     setError(null);
-    
+    // Must be set before sign-in so the new session is written to the right storage.
+    setRememberLogin(remember);
+    try {
+      if (remember) localStorage.setItem(SAVED_EMAIL_KEY, email);
+      else localStorage.removeItem(SAVED_EMAIL_KEY);
+    } catch { /* storage unavailable */ }
+
     const { error } = await supabase.auth.signInWithPassword({
       email,
       password,
@@ -55,7 +65,7 @@ export const Login = () => {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 className="w-full pl-12 pr-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-brand-blue/20 focus:border-brand-blue transition-all bg-gray-50 focus:bg-white"
-                placeholder="admin@huyvo.edu.vn"
+                placeholder="ten@huyvoeducation.vn"
               />
             </div>
           </div>
@@ -75,10 +85,23 @@ export const Login = () => {
             </div>
           </div>
 
+          <label className="flex items-center gap-3 cursor-pointer select-none">
+            <input
+              type="checkbox"
+              checked={remember}
+              onChange={(e) => setRemember(e.target.checked)}
+              className="w-5 h-5 rounded border-gray-300 accent-brand-blue focus:ring-brand-blue"
+            />
+            <span className="text-sm text-gray-700">
+              Ghi nhớ đăng nhập
+              <span className="block text-xs text-gray-500">Bỏ chọn nếu dùng máy chung: tự đăng xuất khi đóng trình duyệt.</span>
+            </span>
+          </label>
+
           <button
             type="submit"
             disabled={loading}
-            className="w-full flex items-center justify-center gap-2 bg-brand-blue hover:bg-blue-700 text-white font-heading font-bold text-lg py-4 rounded-xl shadow-lg hover:shadow-xl transition-all disabled:opacity-70"
+            className="w-full flex items-center justify-center gap-2 bg-brand-blue hover:bg-brand-blue-dark text-white font-heading font-bold text-lg py-4 rounded-xl shadow-lg hover:shadow-xl transition-all disabled:opacity-70"
           >
             {loading ? <Loader2 className="animate-spin" size={24} /> : 'Đăng nhập'}
           </button>
