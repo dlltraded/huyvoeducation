@@ -4,6 +4,8 @@ import { ArrowRight, Calendar, Image as ImageIcon } from 'lucide-react';
 import { format } from 'date-fns';
 import { supabase } from '../../lib/supabase';
 import { newsTitle, type Lang } from '../../lib/newsLang';
+import { FeaturedEventBanner } from '../FeaturedEventBanner';
+import { EVENT_ARTICLES } from '../../data/events';
 
 /** Latest three published posts on the home page. Renders nothing until a post exists. */
 export const LatestNewsSection = ({ t }: { t: any }) => {
@@ -20,7 +22,7 @@ export const LatestNewsSection = ({ t }: { t: any }) => {
       .then(({ data }) => setPosts(data || []));
   }, []);
 
-  if (posts.length === 0) return null;
+  if (posts.length === 0 && EVENT_ARTICLES.length === 0) return null;
 
   return (
     <section className="py-20 bg-white">
@@ -34,6 +36,7 @@ export const LatestNewsSection = ({ t }: { t: any }) => {
             {t('Xem tất cả', 'View all')} <ArrowRight size={18} />
           </Link>
         </div>
+        <FeaturedEventBanner t={t} className="mb-8" />
         <div className="grid md:grid-cols-3 gap-6">
           {posts.map(post => (
             <Link key={post.id} to={`/tin-tuc/${post.id}`} className="group rounded-2xl border border-gray-100 overflow-hidden bg-white hover:shadow-xl hover:shadow-brand-blue/5 transition-all">

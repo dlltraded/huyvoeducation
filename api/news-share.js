@@ -4,6 +4,16 @@
 // Everything else on the page is the normal app (same index.html), which then hydrates as usual.
 
 const SITE = 'https://www.huyvoeducation.vn';
+// Code-based event articles (src/data/events.ts) — keep in sync with that file.
+const STATIC_POSTS = {
+  'sunrise-vip': {
+    title: 'Thẻ Sunrise VIP: 300 thành viên sáng lập, 999.000đ cho 365 ngày bơi',
+    content: '<!-- summary: Giảm ngay 1.000.000đ: còn 999.000đ cho 365 ngày, mỗi ngày 1 lượt bơi, check-in bằng QR. Chỉ 300 thẻ SR0001–SR0300, ra mắt 11/01/2027. Giữ số thẻ ngay hôm nay. -->',
+    cover_image: '/news/2026-12-sunrise-vip/cover.jpg',
+    created_at: '2026-12-16T01:00:00Z',
+  },
+};
+
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const esc = (s) => String(s ?? '')
@@ -72,6 +82,10 @@ export default async function handler(req, res) {
 
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
   try {
+    if (STATIC_POSTS[id]) {
+      res.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=86400');
+      return res.status(200).send(injectMeta(shell, STATIC_POSTS[id], id));
+    }
     if (!UUID.test(id)) throw new Error('bad id');
     const url = `${process.env.VITE_SUPABASE_URL}/rest/v1/news_posts?id=eq.${id}&is_published=eq.true&select=title,content,cover_image,created_at&limit=1`;
     const rows = await fetch(url, {

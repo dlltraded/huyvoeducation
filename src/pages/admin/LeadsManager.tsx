@@ -38,6 +38,7 @@ const STATUS_CONFIG: Record<LeadStatus, { label: string; color: string; bg: stri
 const STATUSES = Object.entries(STATUS_CONFIG) as [LeadStatus, (typeof STATUS_CONFIG)[LeadStatus]][];
 
 const PACKAGE_NAMES: Record<string, string> = {
+  'SUNRISE_VIP': 'Thẻ Sunrise VIP (giữ số)',
   // Partner / school enquiries (site = 'doi-tac')
   'DT_GV_HLV': 'Đối tác · Cung ứng GV/HLV',
   'DT_CCA': 'Đối tác · CCA tại trường',

@@ -5,6 +5,7 @@ import { captureAttribution } from './lib/referralTracking';
 import { MainLayout } from './layouts/MainLayout';
 import { DynamicPage } from './pages/DynamicPage';
 const NewsPage = lazy(() => import('./pages/NewsPage').then(m => ({ default: m.NewsPage })));
+const SunriseVip = lazy(() => import('./pages/events/SunriseVip').then(m => ({ default: m.SunriseVip })));
 const NewsDetail = lazy(() => import('./pages/NewsDetail').then(m => ({ default: m.NewsDetail })));
 const ChildProtection = lazy(() => import('./pages/ChildProtection').then(m => ({ default: m.ChildProtection })));
 const Careers = lazy(() => import('./pages/Careers').then(m => ({ default: m.Careers })));
@@ -50,6 +51,7 @@ function App() {
             <Route path="chuong-trinh/:slug" element={<ProgramDetail />} />
             <Route path="doi-ngu-giang-vien" element={<Instructors />} />
             <Route path="tin-tuc" element={<NewsPage />} />
+            <Route path="tin-tuc/sunrise-vip" element={<SunriseVip />} />
             <Route path="tin-tuc/:id" element={<NewsDetail />} />
             <Route path="chinh-sach-bao-ve-tre-em" element={<ChildProtection />} />
             <Route path="tuyen-dung" element={<Careers />} />

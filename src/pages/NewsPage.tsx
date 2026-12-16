@@ -5,6 +5,7 @@ import { supabase } from '../lib/supabase';
 import { Calendar, ArrowRight, Loader2, Image as ImageIcon, Newspaper } from 'lucide-react';
 import { format } from 'date-fns';
 import { newsTitle, type Lang } from '../lib/newsLang';
+import { FeaturedEventBanner } from '../components/FeaturedEventBanner';
 
 export const NewsPage = () => {
   const { t } = useOutletContext<any>() || { t: (vi: string) => vi };
@@ -52,6 +53,7 @@ export const NewsPage = () => {
 
       <section className="py-16 bg-gray-50 min-h-[40vh]">
         <div className="max-w-7xl mx-auto px-6">
+          <FeaturedEventBanner t={t} className="mb-12" />
           {loading ? (
             <div className="flex justify-center py-20">
               <Loader2 className="animate-spin text-brand-blue w-10 h-10" />
