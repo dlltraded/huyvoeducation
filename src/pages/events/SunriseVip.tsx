@@ -112,6 +112,7 @@ export const SunriseVip: React.FC = () => {
 
   const [form, setForm] = useState({ name: '', phone: '', email: '', number: '', qty: '1', note: '' });
   const [agree, setAgree] = useState(true);
+  const [honeypot, setHoneypot] = useState('');
   const [state, setState] = useState<'idle' | 'sending' | 'done' | 'error'>('idle');
   const [err, setErr] = useState('');
 
@@ -129,31 +130,46 @@ export const SunriseVip: React.FC = () => {
     if (!/^[+\d][\d\s.()-]{7,}$/.test(form.phone.trim())) { setErr(t('Vui lòng nhập số điện thoại hợp lệ.', 'Please enter a valid phone number.')); return; }
     setState('sending');
     const { src, ref } = getStoredAttribution();
-    const note = [
-      `[Sunrise VIP] Đăng ký giữ số thẻ · Giá ưu đãi ${vnd(OFFER_PRICE)}/${DAYS} ngày`,
-      `Số lượng thẻ: ${form.qty}`,
-      form.number ? `Số thẻ mong muốn: ${cardCode(wanted)}` : 'Số thẻ mong muốn: theo thứ tự đăng ký',
-      form.email.trim() && `Email: ${form.email.trim()}`,
-      form.note.trim() && `Ghi chú: ${form.note.trim()}`,
-    ].filter(Boolean).join('\n');
-    const { error } = await supabase.from('leads').insert({
-      parent_name: form.name.trim(),
-      phone: form.phone.trim(),
-      child_name: '',
-      child_age: null,
-      child_school: null,
-      package_selected: 'SUNRISE_VIP',
-      programs: ['Thẻ Sunrise VIP'],
-      note,
-      site: 'sunrise-vip',
-      source: src || ref || 'tin-tuc/sunrise-vip',
-      status: 'new',
-    });
-    if (error) {
-      console.error(error);
-      setState('error');
-      setErr(t('Chưa gửi được. Vui lòng thử lại hoặc gọi hotline.', 'Could not send. Please try again or call our hotline.'));
-      return;
+    const source = src || ref || 'tin-tuc/sunrise-vip';
+    // Server route saves the lead and emails the team; if it is unreachable,
+    // fall back to saving directly so no reservation is lost.
+    let saved = false;
+    try {
+      const r = await fetch('/api/sunrise-vip', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...form, source, website: honeypot }),
+      });
+      const j = await r.json().catch(() => ({}));
+      saved = r.ok && j.saved === true;
+    } catch { /* fall back below */ }
+    if (!saved) {
+      const note = [
+        `[Sunrise VIP] Đăng ký giữ số thẻ · Giá ưu đãi ${vnd(OFFER_PRICE)}/${DAYS} ngày`,
+        `Số lượng thẻ: ${form.qty}`,
+        form.number ? `Số thẻ mong muốn: ${cardCode(wanted)}` : 'Số thẻ mong muốn: theo thứ tự đăng ký',
+        form.email.trim() && `Email: ${form.email.trim()}`,
+        form.note.trim() && `Ghi chú: ${form.note.trim()}`,
+      ].filter(Boolean).join('\n');
+      const { error } = await supabase.from('leads').insert({
+        parent_name: form.name.trim(),
+        phone: form.phone.trim(),
+        child_name: '',
+        child_age: null,
+        child_school: null,
+        package_selected: 'SUNRISE_VIP',
+        programs: ['Thẻ Sunrise VIP'],
+        note,
+        site: 'sunrise-vip',
+        source,
+        status: 'new',
+      });
+      if (error) {
+        console.error(error);
+        setState('error');
+        setErr(t('Chưa gửi được. Vui lòng thử lại hoặc gọi hotline.', 'Could not send. Please try again or call our hotline.'));
+        return;
+      }
     }
     setState('done');
   };
@@ -416,6 +432,8 @@ export const SunriseVip: React.FC = () => {
                 </div>
               ) : (
                 <form onSubmit={submit} className="space-y-5">
+                  {/* Hidden from people; bots that fill every field are ignored server-side. */}
+                  <input type="text" name="website" value={honeypot} onChange={e => setHoneypot(e.target.value)} tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute -left-[9999px] w-px h-px opacity-0" />
                   <div className="grid sm:grid-cols-2 gap-5">
                     <label className="block">
                       <span className="block text-sm font-semibold text-gray-700 mb-2">{t('Họ và tên *', 'Full name *')}</span>
