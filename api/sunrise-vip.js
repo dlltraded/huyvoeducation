@@ -13,19 +13,29 @@ const esc = (s) => String(s ?? '')
 const clean = (s, max = 300) => String(s ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, max);
 const cardCode = (n) => `SR${String(n).padStart(4, '0')}`;
 
+// Mail goes through the hve-hdtv relay (it holds the Resend key and the
+// verified sender domain). A local RESEND_API_KEY, if ever set, is used directly.
 const sendMail = async ({ to, subject, html, text, replyTo }) => {
+  const from = process.env.MAIL_FROM || 'Huy Võ Education <no-reply@notify.huyvoeducation.vn>';
   const key = process.env.RESEND_API_KEY;
-  if (!key) return { ok: false, reason: 'RESEND_API_KEY missing' };
-  const r = await fetch('https://api.resend.com/emails', {
+  if (key) {
+    const r = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ from, to, subject, html, text, ...(replyTo ? { reply_to: replyTo } : {}) }),
+    });
+    return { ok: r.ok, reason: r.ok ? '' : `resend ${r.status} ${(await r.text()).slice(0, 200)}` };
+  }
+  const relay = process.env.NOTIFY_RELAY_URL;
+  const secret = process.env.NOTIFY_RELAY_SECRET;
+  if (!relay || !secret) return { ok: false, reason: 'no mail transport configured' };
+  // The relay accepts "team" (its NOTIFY_EMAILS) or a single visitor address.
+  const r = await fetch(relay, {
     method: 'POST',
-    headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      from: process.env.MAIL_FROM || 'Huy Võ Education <no-reply@notify.huyvoeducation.vn>',
-      to, subject, html, text,
-      ...(replyTo ? { reply_to: replyTo } : {}),
-    }),
+    headers: { 'Content-Type': 'application/json', 'x-relay-secret': secret },
+    body: JSON.stringify({ from, to, subject, html, text, replyTo }),
   });
-  return { ok: r.ok, reason: r.ok ? '' : `resend ${r.status} ${(await r.text()).slice(0, 200)}` };
+  return { ok: r.ok, reason: r.ok ? '' : `relay ${r.status} ${(await r.text()).slice(0, 200)}` };
 };
 
 export default async function handler(req, res) {
@@ -82,9 +92,9 @@ export default async function handler(req, res) {
     ['Thời gian', when], ['Nguồn', source],
   ];
   let team = { ok: false, reason: 'no recipients' };
-  if (recipients.length) {
+  if (recipients.length || process.env.NOTIFY_RELAY_URL) {
     team = await sendMail({
-      to: recipients,
+      to: process.env.RESEND_API_KEY ? recipients : 'team',
       replyTo: email || undefined,
       subject: `Sunrise VIP – giữ số thẻ: ${name} (${phone})${num ? ` – ${cardCode(num)}` : ''}${qty > 1 ? ` x${qty}` : ''}`,
       text: rows.map(([k, v]) => `${k}: ${v}`).join('\n') + '\n\nXem trong admin: https://www.huyvoeducation.vn/admin/leads',
@@ -100,7 +110,7 @@ export default async function handler(req, res) {
   // 3) Confirmation to the visitor (optional).
   if (email) {
     const r = await sendMail({
-      to: [email],
+      to: process.env.RESEND_API_KEY ? [email] : email,
       replyTo: process.env.MAIL_REPLY_TO || undefined,
       subject: `Huy Võ Education đã nhận đăng ký thẻ Sunrise VIP của ${name}`,
       text: `Chào ${name},\n\nHuy Võ Education đã nhận đăng ký giữ số thẻ Sunrise VIP của bạn.\nSố thẻ mong muốn: ${wanted} · Số lượng: ${qty}\nGiá thành viên sáng lập: ${OFFER} cho ${DAYS} ngày, mỗi ngày 1 lượt bơi.\n\nChúng tôi sẽ gọi số ${phone} để xác nhận số thẻ và hẹn ngày nhận thẻ. Thẻ được bán và kích hoạt tại quầy lễ tân Sunrise từ ngày ra mắt 11/01/2027; hiệu lực ${DAYS} ngày tính từ ngày kích hoạt.\n\nBơi mỗi sáng. Khỏe mỗi ngày. Đặc quyền VIP Sunrise.\nHuy Võ Education`,

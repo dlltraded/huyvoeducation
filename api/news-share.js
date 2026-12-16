@@ -7,8 +7,8 @@ const SITE = 'https://www.huyvoeducation.vn';
 // Code-based event articles (src/data/events.ts) — keep in sync with that file.
 const STATIC_POSTS = {
   'sunrise-vip': {
-    title: 'Thẻ Sunrise VIP: 300 thành viên sáng lập, 999.000đ cho 365 ngày bơi',
-    content: '<!-- summary: Giảm ngay 1.000.000đ: còn 999.000đ cho 365 ngày, mỗi ngày 1 lượt bơi, check-in bằng QR. Chỉ 300 thẻ SR0001–SR0300, ra mắt 11/01/2027. Giữ số thẻ ngay hôm nay. -->',
+    title: 'Đặc quyền VIP Member – Hồ bơi Sunrise: 999.000đ cho 365 ngày bơi',
+    content: '<!-- summary: Thẻ VIP Member hồ bơi Sunrise giảm ngay 1.000.000đ: còn 999.000đ cho 365 ngày, mỗi ngày 1 lượt bơi, check-in bằng QR. Chỉ 300 thẻ thành viên sáng lập, ra mắt 11/01/2027. -->',
     cover_image: '/news/2026-12-sunrise-vip/cover.jpg',
     created_at: '2026-12-16T01:00:00Z',
   },

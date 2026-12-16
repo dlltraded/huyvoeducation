@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Link, useOutletContext } from 'react-router-dom';
 import { motion } from 'framer-motion';
@@ -49,55 +49,6 @@ const useCountdown = (target: Date) => {
 
 const cardCode = (n: number) => `SR${String(n).padStart(4, '0')}`;
 
-/** Decorative QR-like grid (not a real code). */
-const FauxQr = ({ seed = 7 }: { seed?: number }) => {
-  const cells = useMemo(() => {
-    let x = seed;
-    return Array.from({ length: 81 }, (_, i) => {
-      x = (x * 9301 + 49297) % 233280;
-      const r = Math.floor(i / 9), c = i % 9;
-      const finder = (r < 3 && c < 3) || (r < 3 && c > 5) || (r > 5 && c < 3);
-      return finder ? !(r % 2 === 1 && c % 2 === 1 && (r === 1 || r === 7) && (c === 1 || c === 7)) : x / 233280 > 0.48;
-    });
-  }, [seed]);
-  return (
-    <div className="grid grid-cols-9 gap-[2px] p-1.5 bg-white rounded-md w-[66px] h-[66px]">
-      {cells.map((on, i) => <span key={i} className={on ? 'bg-brand-navy rounded-[1px]' : ''} />)}
-    </div>
-  );
-};
-
-const VipCard = ({ number, t }: { number: number; t: any }) => (
-  <div className="relative w-full max-w-[420px] aspect-[1.586/1] rounded-[22px] overflow-hidden shadow-2xl shadow-black/40 ring-1 ring-white/15">
-    <div className="absolute inset-0 bg-[linear-gradient(135deg,#1E2F63_0%,#16213F_55%,#0F172E_100%)]" />
-    <div className="absolute -top-16 -right-16 w-56 h-56 rounded-full bg-brand-blue/50 blur-3xl" />
-    <div className="absolute -bottom-20 -left-10 w-56 h-56 rounded-full bg-brand-green/25 blur-3xl" />
-    <div className="absolute inset-x-0 bottom-0 brand-rule" />
-    <div className="relative h-full p-5 sm:p-6 flex flex-col text-white">
-      <div className="flex items-start justify-between">
-        <div className="flex items-center gap-2">
-          <img src="/brand/hve-symbol-reversed.svg" alt="" className="h-8 w-auto" />
-          <div className="leading-tight">
-            <p className="font-heading font-semibold text-[13px]">Huy Võ <span className="text-brand-blue-soft">Education</span></p>
-            <p className="text-[10px] text-white/60">Campus Sunrise</p>
-          </div>
-        </div>
-        <span className="inline-flex items-center gap-1 rounded-full bg-brand-yellow/95 text-brand-navy px-2.5 py-1 text-[10px] font-heading font-bold tracking-wider">
-          <Crown size={12} /> VIP
-        </span>
-      </div>
-      <div className="mt-auto flex items-end justify-between gap-4">
-        <div>
-          <p className="text-[10px] uppercase tracking-[0.2em] text-white/60 mb-1">{t('Thành viên sáng lập', 'Founding member')}</p>
-          <p className="font-heading font-semibold text-2xl sm:text-3xl tracking-[0.12em]">{cardCode(number)}</p>
-          <p className="text-[11px] text-white/70 mt-1">SUNRISE VIP · {DAYS} {t('ngày', 'days')}</p>
-        </div>
-        <FauxQr seed={number + 3} />
-      </div>
-    </div>
-  </div>
-);
-
 const Stat = ({ v, l }: { v: string; l: string }) => (
   <div className="text-center">
     <p className="font-heading font-semibold text-3xl md:text-4xl text-gray-900">{v}</p>
@@ -118,7 +69,6 @@ export const SunriseVip: React.FC = () => {
 
   const wanted = Number(form.number);
   const numberValid = !form.number || (Number.isInteger(wanted) && wanted >= 1 && wanted <= TOTAL_CARDS);
-  const previewNumber = numberValid && form.number ? wanted : 1;
 
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) =>
     setForm(f => ({ ...f, [k]: e.target.value }));
@@ -209,60 +159,63 @@ export const SunriseVip: React.FC = () => {
         <meta property="og:image" content={`https://www.huyvoeducation.vn${ARTICLE.cover}`} />
       </Helmet>
 
-      {/* HERO */}
-      <section className="relative pt-28 pb-20 lg:pt-36 lg:pb-28 bg-brand-navy overflow-hidden text-white">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_85%_15%,rgba(55,87,182,0.55),transparent_55%),radial-gradient(circle_at_5%_95%,rgba(80,172,73,0.22),transparent_45%)]" />
-        <div className="absolute inset-0 opacity-[0.05]" style={{ backgroundImage: 'radial-gradient(circle at 1px 1px, white 1px, transparent 0)', backgroundSize: '28px 28px' }} />
+      {/* HERO — cream background matches the card photo, so the cards sit in the page */}
+      <section className="relative pt-28 pb-16 lg:pt-36 lg:pb-24 overflow-hidden text-[#14110D] bg-[linear-gradient(160deg,#EAE6DB_0%,#E3DCD0_60%,#DAD0C4_100%)]">
         <div className="relative max-w-6xl mx-auto px-6">
-          <Link to="/tin-tuc" className="inline-flex items-center gap-2 text-sm text-white/70 hover:text-white mb-8">
+          <Link to="/tin-tuc" className="inline-flex items-center gap-2 text-sm text-[#5E513F] hover:text-[#14110D] mb-8">
             <ArrowLeft size={16} /> {t('Hoạt động', 'News & activities')}
           </Link>
-          <div className="grid lg:grid-cols-2 gap-12 items-center">
+          <div className="grid lg:grid-cols-[1fr_1.15fr] gap-10 items-center">
             <motion.div initial="hidden" animate="visible" variants={fadeUp}>
-              <p className="inline-flex items-center gap-2 rounded-full bg-white/10 border border-white/15 px-4 py-1.5 text-xs font-bold tracking-widest uppercase text-brand-blue-soft mb-6">
-                <Sparkles size={14} /> {t('Ra mắt 11/01/2027 · Campus Sunrise', 'Launching 11/01/2027 · Sunrise campus')}
+              <p className="inline-flex items-center gap-2 rounded-full border border-[#8A5A22]/30 bg-white/40 px-4 py-1.5 text-xs font-bold tracking-[0.18em] uppercase text-[#8A5A22] mb-6">
+                <Sparkles size={14} /> {t('Hồ bơi Sunrise · Ra mắt 11/01/2027', 'Sunrise pool · Launching 11/01/2027')}
               </p>
-              <h1 className="font-heading font-semibold text-4xl md:text-5xl lg:text-6xl leading-[1.08] mb-5 text-white">
-                {t('300 thành viên sáng lập', '300 founding members')}<br />
-                <span className="text-brand-blue-soft">Sunrise VIP</span>
+              <h1 className="font-heading font-semibold text-4xl md:text-5xl lg:text-6xl leading-[1.06] mb-4 text-[#14110D]">
+                {t('Đặc quyền', 'The')} <span className="text-[#8A5A22]">VIP Member</span>
               </h1>
-              <p className="text-xl text-white/85 mb-8">
-                {t('Bơi mỗi sáng. Khỏe mỗi ngày. Đặc quyền VIP Sunrise.', 'Swim every morning. Healthy every day. Sunrise VIP privileges.')}
+              <p className="text-lg text-[#5E513F] mb-2 font-heading tracking-[0.2em] uppercase">Sunrise · Swim &amp; Wellness</p>
+              <p className="text-xl text-[#3A3127] mb-8">
+                {t('300 thẻ thành viên sáng lập. Bơi mỗi sáng, khỏe mỗi ngày.', '300 founding member cards. Swim every morning, healthy every day.')}
               </p>
 
-              <div className="rounded-3xl bg-white/[0.07] border border-white/15 p-6 mb-8 max-w-md">
+              <div className="rounded-3xl bg-[#14110D] text-white p-6 mb-8 max-w-md shadow-xl shadow-black/20">
                 <div className="flex items-center gap-3 mb-2">
-                  <span className="text-white/60 line-through text-lg">{vnd(LIST_PRICE)}</span>
-                  <span className="rounded-full bg-brand-green text-white text-xs font-heading font-bold px-3 py-1">
+                  <span className="text-white/50 line-through text-lg">{vnd(LIST_PRICE)}</span>
+                  <span className="rounded-full bg-[#E1A255] text-[#14110D] text-xs font-heading font-bold px-3 py-1">
                     {t('Giảm ngay 1.000.000đ', 'Save 1,000,000đ')}
                   </span>
                 </div>
-                <p className="font-heading font-semibold text-5xl tracking-tight">{vnd(OFFER_PRICE)}</p>
-                <p className="text-white/75 mt-2">
+                <p className="font-heading font-semibold text-5xl tracking-tight text-[#F1C68E]">{vnd(OFFER_PRICE)}</p>
+                <p className="text-white/70 mt-2">
                   {t(`cho ${DAYS} ngày · chỉ khoảng ${vnd(perDay)} mỗi ngày`, `for ${DAYS} days · about ${vnd(perDay)} a day`)}
                 </p>
               </div>
 
               <div className="flex flex-wrap gap-3">
-                <button onClick={scrollToForm} className="inline-flex items-center gap-2 bg-white text-brand-navy hover:bg-brand-blue-tint font-heading font-bold px-7 py-4 rounded-full transition-colors">
+                <button onClick={scrollToForm} className="inline-flex items-center gap-2 bg-[#14110D] text-[#F1C68E] hover:bg-black font-heading font-bold px-7 py-4 rounded-full transition-colors">
                   {t('Giữ số thẻ ngay', 'Reserve my number')} <ArrowRight size={18} />
                 </button>
-                <a href="#quyen-loi" className="inline-flex items-center gap-2 border border-white/30 hover:bg-white/10 font-heading font-semibold px-7 py-4 rounded-full transition-colors">
-                  {t('Xem quyền lợi', 'See benefits')}
+                <a href="#quyen-loi" className="inline-flex items-center gap-2 border border-[#14110D]/30 hover:bg-white/40 font-heading font-semibold px-7 py-4 rounded-full transition-colors">
+                  {t('Xem đặc quyền', 'See privileges')}
                 </a>
               </div>
-              <p className="text-sm text-white/60 mt-4">{t('Chưa cần thanh toán khi đăng ký giữ số.', 'No payment needed to reserve.')}</p>
+              <p className="text-sm text-[#5E513F] mt-4">{t('Chưa cần thanh toán khi đăng ký giữ số.', 'No payment needed to reserve.')}</p>
             </motion.div>
 
-            <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.15 }} className="flex flex-col items-center gap-10">
-              <div className="w-full max-w-[420px] -rotate-[4deg]"><VipCard number={previewNumber} t={t} /></div>
+            <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.15 }} className="flex flex-col items-center gap-8">
+              <img
+                src="/news/2026-12-sunrise-vip/vip-member-card-pair.jpg"
+                alt={t('Thẻ Sunrise VIP Member: mặt trước và mặt sau', 'Sunrise VIP Member card: front and back')}
+                className="w-full max-w-[640px] [mask-image:radial-gradient(ellipse_at_center,black_62%,transparent_78%)]"
+                fetchPriority="high"
+              />
               {!cd.done && (
                 <div className="w-full max-w-[420px]">
-                  <p className="text-center text-xs uppercase tracking-widest text-white/60 mb-3">{t('Đếm ngược ngày ra mắt', 'Countdown to launch')}</p>
+                  <p className="text-center text-xs uppercase tracking-[0.2em] text-[#5E513F] mb-3">{t('Đếm ngược ngày ra mắt', 'Countdown to launch')}</p>
                   <div className="grid grid-cols-4 gap-3">
                     {[[cd.d, t('ngày', 'days')], [cd.h, t('giờ', 'hrs')], [cd.m, t('phút', 'min')], [cd.s, t('giây', 'sec')]].map(([v, l]) => (
-                      <div key={String(l)} className="rounded-2xl bg-white/[0.07] border border-white/15 py-3 text-center">
-                        <p className="font-heading font-semibold text-2xl tabular-nums">{String(v).padStart(2, '0')}</p>
+                      <div key={String(l)} className="rounded-2xl bg-[#14110D] text-white py-3 text-center">
+                        <p className="font-heading font-semibold text-2xl tabular-nums text-[#F1C68E]">{String(v).padStart(2, '0')}</p>
                         <p className="text-[11px] text-white/60">{l}</p>
                       </div>
                     ))}
@@ -287,7 +240,7 @@ export const SunriseVip: React.FC = () => {
       {/* WHY NOW */}
       <section className="py-20">
         <div className="max-w-6xl mx-auto px-6">
-          <p className="uppercase tracking-widest text-xs font-bold text-brand-blue mb-3">{t('Vì sao nên giữ số ngay', 'Why reserve now')}</p>
+          <p className="uppercase tracking-widest text-xs font-bold text-[#8A5A22] mb-3">{t('Vì sao nên giữ số ngay', 'Why reserve now')}</p>
           <h2 className="text-3xl md:text-4xl font-heading font-semibold text-gray-900 mb-10 max-w-3xl">
             {t('Chỉ 300 thẻ. Chỉ một lần được là người đầu tiên.', 'Only 300 cards. You only get to be first once.')}
           </h2>
@@ -298,7 +251,7 @@ export const SunriseVip: React.FC = () => {
               { Icon: Crown, vi: 'Mãi là thành viên sáng lập', en: 'Founding member, for good', dVi: 'Danh hiệu chỉ có ở đợt đầu, cùng bảng vàng chuyên cần và ngày hội thành viên.', dEn: 'A title only the first edition carries, plus the attendance board and member days.' },
             ].map(r => (
               <motion.div key={r.vi} initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp} className="rounded-3xl border border-gray-100 p-7 bg-white shadow-sm">
-                <span className="w-12 h-12 rounded-2xl bg-brand-blue-tint text-brand-blue flex items-center justify-center mb-5"><r.Icon size={22} /></span>
+                <span className="w-12 h-12 rounded-2xl bg-[#F4EFE6] text-[#8A5A22] flex items-center justify-center mb-5"><r.Icon size={22} /></span>
                 <h3 className="font-heading font-semibold text-lg text-gray-900 mb-2">{t(r.vi, r.en)}</h3>
                 <p className="text-gray-600 leading-relaxed">{t(r.dVi, r.dEn)}</p>
               </motion.div>
@@ -310,26 +263,26 @@ export const SunriseVip: React.FC = () => {
       {/* BENEFITS */}
       <section id="quyen-loi" className="py-20 bg-gray-50 scroll-mt-24">
         <div className="max-w-6xl mx-auto px-6">
-          <p className="uppercase tracking-widest text-xs font-bold text-brand-blue mb-3">{t('Quyền lợi thành viên', 'Member benefits')}</p>
-          <h2 className="text-3xl md:text-4xl font-heading font-semibold text-gray-900 mb-10">{t('Một tấm thẻ, cả năm bơi khỏe', 'One card, a year of swimming')}</h2>
+          <p className="uppercase tracking-widest text-xs font-bold text-[#8A5A22] mb-3">{t('Quyền lợi thành viên', 'Member benefits')}</p>
+          <h2 className="text-3xl md:text-4xl font-heading font-semibold text-gray-900 mb-10">{t('Đặc quyền VIP Member: một tấm thẻ, cả năm bơi khỏe', 'VIP Member privileges: one card, a year of swimming')}</h2>
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5 mb-12">
             {benefits.map(b => (
               <div key={b.vi} className="rounded-2xl bg-white border border-gray-100 p-6">
                 <div className="flex items-center gap-3 mb-2">
-                  <b.Icon size={20} className="text-brand-blue shrink-0" />
+                  <b.Icon size={20} className="text-[#8A5A22] shrink-0" />
                   <h3 className="font-heading font-semibold text-gray-900">{t(b.vi, b.en)}</h3>
                 </div>
                 <p className="text-sm text-gray-600 leading-relaxed">{t(b.dVi, b.dEn)}</p>
               </div>
             ))}
           </div>
-          <div className="rounded-3xl bg-brand-navy text-white p-8 md:p-10 relative overflow-hidden">
-            <div className="absolute inset-x-0 top-0 brand-rule" />
-            <h3 className="font-heading font-semibold text-2xl mb-6 text-white">{t('Đặc quyền riêng của 300 thành viên sáng lập', 'Extra for the 300 founding members')}</h3>
+          <div className="rounded-3xl bg-[#14110D] text-white p-8 md:p-10 relative overflow-hidden">
+            <div className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-[#8A5A22] via-[#E1A255] to-[#8A5A22]" />
+            <h3 className="font-heading font-semibold text-2xl mb-6 text-white">{t('Đặc quyền VIP Member dành riêng cho 300 thành viên sáng lập', 'VIP Member privileges for the 300 founding members')}</h3>
             <div className="grid md:grid-cols-3 gap-6">
               {founderPerks.map(p => (
                 <div key={p.vi}>
-                  <p.Icon size={22} className="text-brand-yellow mb-3" />
+                  <p.Icon size={22} className="text-[#E1A255] mb-3" />
                   <p className="font-heading font-semibold mb-1">{t(p.vi, p.en)}</p>
                   <p className="text-sm text-white/70 leading-relaxed">{t(p.dVi, p.dEn)}</p>
                 </div>
@@ -343,7 +296,7 @@ export const SunriseVip: React.FC = () => {
       <section className="py-20">
         <div className="max-w-6xl mx-auto px-6 grid lg:grid-cols-2 gap-12">
           <div>
-            <p className="uppercase tracking-widest text-xs font-bold text-brand-blue mb-3">{t('Mỗi ngày với thẻ VIP', 'A day with your VIP card')}</p>
+            <p className="uppercase tracking-widest text-xs font-bold text-[#8A5A22] mb-3">{t('Mỗi ngày với thẻ VIP', 'A day with your VIP card')}</p>
             <h2 className="text-3xl font-heading font-semibold text-gray-900 mb-8">{t('Đến, quét, bơi.', 'Arrive, scan, swim.')}</h2>
             <ol className="space-y-5">
               {[
@@ -352,20 +305,20 @@ export const SunriseVip: React.FC = () => {
                 [t('Theo dõi trên app', 'Track it in the app'), t('Xem thẻ còn bao nhiêu ngày và lịch sử bơi của bạn.', 'See how many days are left and your swim history.')],
               ].map(([h, d], i) => (
                 <li key={h} className="flex gap-4">
-                  <span className="w-10 h-10 shrink-0 rounded-full bg-brand-blue text-white font-heading font-semibold flex items-center justify-center">{i + 1}</span>
+                  <span className="w-10 h-10 shrink-0 rounded-full bg-[#14110D] text-[#F1C68E] font-heading font-semibold flex items-center justify-center">{i + 1}</span>
                   <div><p className="font-heading font-semibold text-gray-900">{h}</p><p className="text-gray-600">{d}</p></div>
                 </li>
               ))}
             </ol>
           </div>
-          <div className="rounded-3xl border border-gray-100 p-8 bg-brand-blue-tint/50">
-            <p className="uppercase tracking-widest text-xs font-bold text-brand-blue mb-3">{t('Tính thử', 'Do the maths')}</p>
+          <div className="rounded-3xl border border-gray-100 p-8 bg-[#F4EFE6]/50">
+            <p className="uppercase tracking-widest text-xs font-bold text-[#8A5A22] mb-3">{t('Tính thử', 'Do the maths')}</p>
             <h3 className="text-2xl font-heading font-semibold text-gray-900 mb-6">{t('Rẻ hơn một ly trà đá mỗi ngày', 'Less than a glass of iced tea a day')}</h3>
             <dl className="divide-y divide-gray-200/70 text-gray-700">
               {[
                 [t('Giá niêm yết', 'List price'), <span className="line-through text-gray-400">{vnd(LIST_PRICE)}</span>],
-                [t('Giá thành viên sáng lập', 'Founding price'), <span className="font-heading font-semibold text-brand-blue text-xl">{vnd(OFFER_PRICE)}</span>],
-                [t('Bạn tiết kiệm', 'You save'), <span className="font-semibold text-brand-green">{vnd(LIST_PRICE - OFFER_PRICE)}</span>],
+                [t('Giá thành viên sáng lập', 'Founding price'), <span className="font-heading font-semibold text-[#8A5A22] text-xl">{vnd(OFFER_PRICE)}</span>],
+                [t('Bạn tiết kiệm', 'You save'), <span className="font-semibold text-[#B07B3E]">{vnd(LIST_PRICE - OFFER_PRICE)}</span>],
                 [t('Mỗi tháng', 'Per month'), <span>≈ {vnd(Math.round(OFFER_PRICE / 12))}</span>],
                 [t('Mỗi ngày', 'Per day'), <span>≈ {vnd(perDay)}</span>],
               ].map(([k, v], i) => (
@@ -379,7 +332,7 @@ export const SunriseVip: React.FC = () => {
       {/* TIMELINE */}
       <section className="py-20 bg-gray-50">
         <div className="max-w-6xl mx-auto px-6">
-          <p className="uppercase tracking-widest text-xs font-bold text-brand-blue mb-3">{t('Lộ trình', 'Timeline')}</p>
+          <p className="uppercase tracking-widest text-xs font-bold text-[#8A5A22] mb-3">{t('Lộ trình', 'Timeline')}</p>
           <h2 className="text-3xl md:text-4xl font-heading font-semibold text-gray-900 mb-10">{t('Ba mốc để nhớ', 'Three dates to remember')}</h2>
           <div className="grid md:grid-cols-3 gap-6">
             {[
@@ -387,8 +340,8 @@ export const SunriseVip: React.FC = () => {
               ['11/01/2027', t('Ngày ra mắt', 'Launch day'), t('Lễ trao thẻ cho thành viên đầu tiên, hướng dẫn check-in QR tại chỗ, góc chụp ảnh check-in.', 'First cards handed over, on-site QR check-in help and a photo corner.')],
               ['11/01 – 10/02/2027', t('30 ngày lan tỏa', '30 days of momentum'), t('Câu chuyện thành viên mỗi tuần và bảng vàng chuyên cần đầu tiên.', 'Weekly member stories and the first attendance board.')],
             ].map(([d, h, p], i) => (
-              <div key={d} className={`rounded-3xl p-7 border ${i === 1 ? 'bg-brand-navy text-white border-brand-navy' : 'bg-white border-gray-100'}`}>
-                <p className={`text-sm font-semibold mb-2 ${i === 1 ? 'text-brand-blue-soft' : 'text-brand-blue'}`}>{d}</p>
+              <div key={d} className={`rounded-3xl p-7 border ${i === 1 ? 'bg-[#14110D] text-white border-[#14110D]' : 'bg-white border-gray-100'}`}>
+                <p className={`text-sm font-semibold mb-2 ${i === 1 ? 'text-[#E1A255]' : 'text-[#8A5A22]'}`}>{d}</p>
                 <h3 className={`font-heading font-semibold text-xl mb-2 ${i === 1 ? 'text-white' : 'text-gray-900'}`}>{h}</h3>
                 <p className={i === 1 ? 'text-white/75' : 'text-gray-600'}>{p}</p>
               </div>
@@ -401,27 +354,27 @@ export const SunriseVip: React.FC = () => {
       <section id="dang-ky" className="py-20 scroll-mt-20">
         <div className="max-w-5xl mx-auto px-6">
           <div className="rounded-[2rem] shadow-2xl overflow-hidden grid md:grid-cols-5">
-            <div className="md:col-span-2 bg-brand-navy text-white p-8 md:p-10 flex flex-col gap-8">
+            <div className="md:col-span-2 bg-[#14110D] text-white p-8 md:p-10 flex flex-col gap-8">
               <div>
                 <h2 className="text-3xl font-heading font-semibold text-white mb-3">{t('Giữ số thẻ của bạn', 'Reserve your number')}</h2>
                 <p className="text-white/75">{t('Điền 1 phút. HVE gọi xác nhận số thẻ và hẹn ngày nhận thẻ.', 'One minute. HVE calls to confirm your number and pick-up date.')}</p>
               </div>
-              <div className="flex justify-center"><div className="w-full max-w-[300px]"><VipCard number={previewNumber} t={t} /></div></div>
+              <div className="flex flex-col items-center gap-2"><img src="/news/2026-12-sunrise-vip/vip-card-front.jpg" alt="Sunrise VIP Member card" loading="lazy" className="w-full max-w-[300px] rounded-2xl" />{numberValid && form.number && <p className="font-heading tracking-[0.2em] text-[#F1C68E]">{cardCode(wanted)}</p>}</div>
               <ul className="space-y-2.5 text-sm text-white/80">
                 {[t('Chưa cần thanh toán', 'No payment now'), t(`Thanh toán ${vnd(OFFER_PRICE)} khi nhận thẻ`, `Pay ${vnd(OFFER_PRICE)} when you collect`), t('Hiệu lực tính từ ngày kích hoạt', 'Valid from activation')].map(x => (
-                  <li key={x} className="flex gap-2"><Check size={18} className="text-brand-green shrink-0" />{x}</li>
+                  <li key={x} className="flex gap-2"><Check size={18} className="text-[#B07B3E] shrink-0" />{x}</li>
                 ))}
               </ul>
               <div className="mt-auto text-sm space-y-1.5">
                 <p className="text-white/60">{t('Cần hỗ trợ ngay?', 'Need help now?')}</p>
-                <a href={telHref(settings.phone)} className="block font-heading font-semibold text-lg hover:text-brand-blue-soft">{formatPhone(settings.phone)}</a>
+                <a href={telHref(settings.phone)} className="block font-heading font-semibold text-lg hover:text-[#E1A255]">{formatPhone(settings.phone)}</a>
               </div>
             </div>
 
             <div className="md:col-span-3 bg-white p-8 md:p-10">
               {state === 'done' ? (
                 <div className="h-full flex flex-col items-center justify-center text-center py-10">
-                  <div className="w-20 h-20 rounded-full bg-[#EDF7EC] text-brand-green flex items-center justify-center mb-6"><CheckCircle2 size={40} /></div>
+                  <div className="w-20 h-20 rounded-full bg-[#EDF7EC] text-[#B07B3E] flex items-center justify-center mb-6"><CheckCircle2 size={40} /></div>
                   <h3 className="text-2xl font-heading font-semibold text-gray-900 mb-2">{t('Đã giữ chỗ cho bạn!', 'Your place is held!')}</h3>
                   <p className="text-gray-600 max-w-sm">
                     {t(
@@ -437,21 +390,21 @@ export const SunriseVip: React.FC = () => {
                   <div className="grid sm:grid-cols-2 gap-5">
                     <label className="block">
                       <span className="block text-sm font-semibold text-gray-700 mb-2">{t('Họ và tên *', 'Full name *')}</span>
-                      <input required value={form.name} onChange={set('name')} className="w-full px-4 py-3 rounded-xl border border-gray-200 bg-gray-50 focus:bg-white focus:border-brand-blue focus:ring-2 focus:ring-brand-blue/20 outline-none" />
+                      <input required value={form.name} onChange={set('name')} className="w-full px-4 py-3 rounded-xl border border-gray-200 bg-gray-50 focus:bg-white focus:border-[#8A5A22] focus:ring-2 focus:ring-[#8A5A22]/20 outline-none" />
                     </label>
                     <label className="block">
                       <span className="block text-sm font-semibold text-gray-700 mb-2">{t('Số điện thoại *', 'Phone *')}</span>
-                      <input required type="tel" inputMode="tel" value={form.phone} onChange={set('phone')} className="w-full px-4 py-3 rounded-xl border border-gray-200 bg-gray-50 focus:bg-white focus:border-brand-blue focus:ring-2 focus:ring-brand-blue/20 outline-none" />
+                      <input required type="tel" inputMode="tel" value={form.phone} onChange={set('phone')} className="w-full px-4 py-3 rounded-xl border border-gray-200 bg-gray-50 focus:bg-white focus:border-[#8A5A22] focus:ring-2 focus:ring-[#8A5A22]/20 outline-none" />
                     </label>
                   </div>
                   <label className="block">
                     <span className="block text-sm font-semibold text-gray-700 mb-2">Email</span>
-                    <input type="email" value={form.email} onChange={set('email')} placeholder={t('Để nhận xác nhận (không bắt buộc)', 'For confirmation (optional)')} className="w-full px-4 py-3 rounded-xl border border-gray-200 bg-gray-50 focus:bg-white focus:border-brand-blue focus:ring-2 focus:ring-brand-blue/20 outline-none" />
+                    <input type="email" value={form.email} onChange={set('email')} placeholder={t('Để nhận xác nhận (không bắt buộc)', 'For confirmation (optional)')} className="w-full px-4 py-3 rounded-xl border border-gray-200 bg-gray-50 focus:bg-white focus:border-[#8A5A22] focus:ring-2 focus:ring-[#8A5A22]/20 outline-none" />
                   </label>
                   <div className="grid sm:grid-cols-2 gap-5">
                     <label className="block">
                       <span className="block text-sm font-semibold text-gray-700 mb-2">{t('Số thẻ mong muốn', 'Preferred number')}</span>
-                      <div className="flex items-stretch rounded-xl border border-gray-200 bg-gray-50 focus-within:bg-white focus-within:border-brand-blue focus-within:ring-2 focus-within:ring-brand-blue/20 overflow-hidden">
+                      <div className="flex items-stretch rounded-xl border border-gray-200 bg-gray-50 focus-within:bg-white focus-within:border-[#8A5A22] focus-within:ring-2 focus-within:ring-[#8A5A22]/20 overflow-hidden">
                         <span className="px-3 flex items-center text-gray-500 font-semibold bg-gray-100 border-r border-gray-200">SR</span>
                         <input type="number" min={1} max={TOTAL_CARDS} value={form.number} onChange={set('number')} placeholder="1–300" className="w-full px-3 py-3 bg-transparent outline-none" />
                       </div>
@@ -463,7 +416,7 @@ export const SunriseVip: React.FC = () => {
                     </label>
                     <label className="block">
                       <span className="block text-sm font-semibold text-gray-700 mb-2">{t('Số lượng thẻ', 'Number of cards')}</span>
-                      <select value={form.qty} onChange={set('qty')} className="w-full px-4 py-3 rounded-xl border border-gray-200 bg-gray-50 focus:bg-white focus:border-brand-blue outline-none">
+                      <select value={form.qty} onChange={set('qty')} className="w-full px-4 py-3 rounded-xl border border-gray-200 bg-gray-50 focus:bg-white focus:border-[#8A5A22] outline-none">
                         {[1, 2, 3, 4, 5].map(n => <option key={n} value={n}>{n} {t('thẻ', n > 1 ? 'cards' : 'card')}</option>)}
                       </select>
                       <span className="block text-xs mt-1.5 text-gray-500">{t('Cho cả gia đình, mỗi người một thẻ', 'For the family, one card each')}</span>
@@ -471,14 +424,14 @@ export const SunriseVip: React.FC = () => {
                   </div>
                   <label className="block">
                     <span className="block text-sm font-semibold text-gray-700 mb-2">{t('Ghi chú', 'Notes')}</span>
-                    <textarea rows={2} value={form.note} onChange={set('note')} placeholder={t('VD: muốn nhận thẻ đúng ngày ra mắt 11/01', 'e.g. I would like my card on launch day')} className="w-full px-4 py-3 rounded-xl border border-gray-200 bg-gray-50 focus:bg-white focus:border-brand-blue focus:ring-2 focus:ring-brand-blue/20 outline-none" />
+                    <textarea rows={2} value={form.note} onChange={set('note')} placeholder={t('VD: muốn nhận thẻ đúng ngày ra mắt 11/01', 'e.g. I would like my card on launch day')} className="w-full px-4 py-3 rounded-xl border border-gray-200 bg-gray-50 focus:bg-white focus:border-[#8A5A22] focus:ring-2 focus:ring-[#8A5A22]/20 outline-none" />
                   </label>
                   <label className="flex items-start gap-3 text-sm text-gray-600">
-                    <input type="checkbox" checked={agree} onChange={e => setAgree(e.target.checked)} className="w-5 h-5 mt-0.5 accent-brand-blue" />
+                    <input type="checkbox" checked={agree} onChange={e => setAgree(e.target.checked)} className="w-5 h-5 mt-0.5 accent-[#8A5A22]" />
                     <span>{t('Tôi đồng ý để HVE liên hệ xác nhận đăng ký thẻ Sunrise VIP.', 'I agree that HVE may contact me about my Sunrise VIP reservation.')}</span>
                   </label>
                   {err && <p className="text-sm text-red-600 bg-red-50 rounded-xl px-4 py-3">{err}</p>}
-                  <button type="submit" disabled={state === 'sending' || !agree} className="w-full flex items-center justify-center gap-2 bg-brand-blue hover:bg-brand-blue-dark disabled:opacity-60 text-white font-heading font-bold text-lg py-4 rounded-xl shadow-lg shadow-brand-blue/20 transition-colors">
+                  <button type="submit" disabled={state === 'sending' || !agree} className="w-full flex items-center justify-center gap-2 bg-[#14110D] hover:bg-black disabled:opacity-60 text-white font-heading font-bold text-lg py-4 rounded-xl shadow-lg shadow-black/10 transition-colors">
                     {state === 'sending' ? <><Loader2 size={20} className="animate-spin" /> {t('Đang gửi...', 'Sending...')}</> : <>{t(`Giữ số thẻ · ${vnd(OFFER_PRICE)}`, `Reserve · ${vnd(OFFER_PRICE)}`)}</>}
                   </button>
                   <p className="text-xs text-gray-500 flex items-center gap-1.5"><ShieldCheck size={14} /> {t('Thông tin chỉ dùng để xác nhận đăng ký thẻ.', 'Your details are only used for your card reservation.')}</p>
@@ -498,7 +451,7 @@ export const SunriseVip: React.FC = () => {
               <details key={f.qVi} className="group rounded-2xl bg-white border border-gray-100 px-6 py-5">
                 <summary className="flex items-center justify-between gap-4 cursor-pointer list-none font-heading font-semibold text-gray-900">
                   {t(f.qVi, f.qEn)}
-                  <ChevronDown size={20} className="text-brand-blue shrink-0 transition-transform group-open:rotate-180" />
+                  <ChevronDown size={20} className="text-[#8A5A22] shrink-0 transition-transform group-open:rotate-180" />
                 </summary>
                 <p className="text-gray-600 leading-relaxed mt-3">{t(f.aVi, f.aEn)}</p>
               </details>
@@ -508,12 +461,12 @@ export const SunriseVip: React.FC = () => {
       </section>
 
       {/* FINAL CTA + TERMS */}
-      <section className="py-20 bg-brand-navy text-white relative overflow-hidden">
-        <div className="absolute inset-x-0 top-0 brand-rule" />
+      <section className="py-20 bg-[#14110D] text-white relative overflow-hidden">
+        <div className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-[#8A5A22] via-[#E1A255] to-[#8A5A22]" />
         <div className="max-w-4xl mx-auto px-6 text-center">
           <h2 className="text-3xl md:text-4xl font-heading font-semibold text-white mb-4">{t('Bạn sẽ là số mấy trong 300?', 'Which of the 300 will you be?')}</h2>
           <p className="text-white/75 mb-8">{t(`${vnd(OFFER_PRICE)} cho ${DAYS} ngày bơi. Giá sáng lập chỉ dành cho đợt đầu.`, `${vnd(OFFER_PRICE)} for ${DAYS} days of swimming. Founding price for the first edition only.`)}</p>
-          <button onClick={scrollToForm} className="inline-flex items-center gap-2 bg-white text-brand-navy hover:bg-brand-blue-tint font-heading font-bold px-8 py-4 rounded-full transition-colors">
+          <button onClick={scrollToForm} className="inline-flex items-center gap-2 bg-white text-[#14110D] hover:bg-[#F4EFE6] font-heading font-bold px-8 py-4 rounded-full transition-colors">
             {t('Giữ số thẻ ngay', 'Reserve my number')} <ArrowRight size={18} />
           </button>
           <div className="mt-12 pt-8 border-t border-white/10 text-left text-sm text-white/60 leading-relaxed space-y-2">
